@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - Трекер привычек</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+<style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s ease;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .welcome-logo {
+            margin-bottom: 3rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .welcome-logo i {
+            font-size: 5rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .welcome-logo h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .auth-modal.show {
+            display: flex;
+        }
+
+        .auth-modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--glass-border);
+        }
+
+        .auth-modal-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        /* Main App Content */
+        .app-content {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .app-content.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Header - Улучшенный */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 1.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .stat-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-btn {
+            flex: 1;
+            padding: 1rem;
+            background: white;
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: var(--gray-600);
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quick-action-btn i {
+            font-size: 2rem;
+        }
+
+        .quick-action-btn span {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Habits Section */
+        .habits-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* User Profile Card */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .profile-info h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Achievements Preview */
+        .achievements-preview {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Habit Cards - Улучшенные */
+        .habits-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .habit-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .habit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .habit-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .habit-description {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .habit-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--gray-100);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--gray-700);
+        }
+
+        /* Progress Container */
+        .progress-container {
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-info {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--gray-300);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        /* Habit Actions */
+        .habit-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-1px);
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--gray-200);
+            transform: translateY(-1px);
+        }
+
+        .action-btn.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .action-btn.danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .action-btn.primary:disabled:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            transform: none;
+        }
+
+        /* Modal для добавления привычки */
+        .habit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .habit-modal.show {
+            display: flex;
+        }
+
+        .habit-modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.4s ease;
+        }
+
+        .habit-modal-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .habit-modal-tab {
+            padding: 1rem 2rem;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-fast);
+        }
+
+        .habit-modal-tab.active {
+            color: var(--primary);
+        }
+
+        .habit-modal-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .habit-modal-tab-content {
+            display: none;
+        }
+
+        .habit-modal-tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Grid для выбора привычек */
+        .habits-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .habit-selection-card {
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+
+        .habit-selection-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .habit-selection-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(129, 140, 248, 0.1));
+        }
+
+        .habit-selection-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Форма создания привычки */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Achievements Grid */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .achievement-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+            border: 2px solid var(--gray-200);
+        }
+
+        .achievement-card.unlocked {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: 20px;
+            background: white;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+            transform: translateY(-2px);
+        }
+
+        /* Добавьте в секцию кнопок */
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+            background: linear-gradient(135deg, #dc2626, var(--danger));
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: var(--gray-300);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            color: white;
+            z-index: 1001;
+            animation: slideInRight 0.3s ease, slideOutRight 0.3s ease 2.7s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            max-width: 350px;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success), var(--secondary-dark));
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(99, 102, 241, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .habits-selection-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .habit-actions {
+                flex-direction: column;
+            }
+            
+            .habit-modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <div class="welcome-logo">
+            <i class="fas fa-chart-line"></i>
+            <h1>Habit Tracker</h1>
+            <p>Отслеживайте и развивайте свои привычки. Все необходимое на одной странице.</p>
+        </div>
+        
+        <div class="welcome-buttons">
+            <button class="btn btn-primary" onclick="showAuthModal()" style="min-width: 200px;">
+                <i class="fas fa-sign-in-alt"></i> Начать работу
+            </button>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-modal-content">
+            <div class="auth-modal-header">
+                <h2 class="auth-modal-title">Вход в систему</h2>
+                <p style="color: var(--gray-600); margin-top: 0.5rem;">Введите email или используйте тестовый аккаунт</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="emailInput" 
+                           placeholder="Введите ваш email">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="passwordInput" 
+                           placeholder="Введите пароль">
+                    <small style="color: var(--gray-500); margin-top: 4px; display: block;">
+                        Для теста используйте любой пароль
+                    </small>
+                </div>
+                
+                <div style="background: var(--gray-100); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--gray-700); display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-vial"></i> Быстрый вход (Identity API):
+                    </h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button type="button" class="btn btn-secondary" onclick="useQuickLogin()" 
+                            style="width: 100%; text-align: left; justify-content: flex-start;">
+                            <i class="fas fa-bolt"></i> Использовать тестовый аккаунт
+                        </button>
+                        <small style="color: var(--gray-500); font-size: 0.8rem;">
+                            Используется Identity API на порту 5287<br>
+                            Email: danistollen@yahoo.com<br>
+                            Пароль: Test123!
+                        </small>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAuthModal()">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContent" class="app-content">
+        <div class="container">
+            <!-- Header -->
+            <header class="header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Habit Tracker</h1>
+                </div>
+                
+                <div class="header-stats">
+                    <div class="stat-badge">
+                        <div class="stat-value" id="totalHabitsCount">0</div>
+                        <div class="stat-label">Привычек</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="stat-value" id="completedTodayCount">0</div>
+                        <div class="stat-label">Сегодня</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">Прогресс</div>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddHabitModal()">
+                        <i class="fas fa-plus"></i> Добавить привычку
+                    </button>
+                    <button class="btn btn-secondary" onclick="showProfileModal()" title="Профиль">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="btn btn-secondary" onclick="logout()" title="Выйти">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-btn" onclick="showAddHabitModal()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Новая привычка</span>
+                </div>
+                <div class="quick-action-btn" onclick="filterHabits('active')">
+                    <i class="fas fa-running"></i>
+                    <span>Активные</span>
+                </div>
+                <div class="quick-action-btn" onclick="filterHabits('completed')">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Завершенные</span>
+                </div>
+                <div class="quick-action-btn" onclick="showStatsModal()">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Статистика</span>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Основной контент - привычки -->
+                <div class="habits-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-tasks"></i> Мои привычки
+                        </h2>
+                        <div class="filter-bar">
+                            <button class="filter-btn active" onclick="filterHabits('all')">Все</button>
+                            <button class="filter-btn" onclick="filterHabits('active')">Активные</button>
+                            <button class="filter-btn" onclick="filterHabits('completed')">Завершенные</button>
+                        </div>
+                    </div>
+                    
+                    <div id="habitsList" class="habits-grid">
+                        <!-- Привычки будут загружены здесь -->
+                        <div class="loading" style="margin: 2rem auto; display: block;"></div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <!-- Профиль пользователя -->
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="userAvatar">U</div>
+                            <div class="profile-info">
+                                <h3 id="userName">Загрузка...</h3>
+                                <p id="userEmail">загрузка...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-stats">
+                            <div class="stat-badge">
+                                <div class="stat-value" id="streakDays">0</div>
+                                <div class="stat-label">Дней подряд</div>
+                            </div>
+                            <div class="stat-badge">
+                                <div class="stat-value" id="totalCompletions">0</div>
+                                <div class="stat-label">Всего выполнений</div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-secondary" style="width: 100%;" onclick="showProfileModal()">
+                            <i class="fas fa-user-edit"></i> Мой профиль
+                        </button>
+                    </div>
+
+                    <!-- Достижения -->
+                    <div class="achievements-preview">
+                        <h3 style="margin-bottom: 1rem; color: var(--gray-900); display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-trophy"></i> Достижения
+                            <span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">
+                                <span id="unlockedAchievementsCount">0</span>/<span id="totalAchievementsCount">10</span>
+                            </span>
+                        </h3>
+                        
+                        <div id="achievementsPreview">
+                            <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--success), var(--secondary-dark)); 
+                                            border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                    <i class="fas fa-seedling"></i>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; font-size: 0.9rem;">Начало пути</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-600);">Добавьте первую привычку</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" style="width: 100%;" onclick="showAchievementsModal()">
+                                <i class="fas fa-trophy"></i> Все достижения
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- График прогресса -->
+                    <div class="stats-card">
+                        <h3 style="margin-bottom: 1rem; color: var(--gray-900);">
+                            <i class="fas fa-chart-line"></i> Прогресс за неделю
+                        </h3>
+                        <canvas id="weeklyProgressChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления привычки -->
+    <div id="addHabitModal" class="habit-modal">
+        <div class="habit-modal-content">
+            <h2 style="margin-bottom: 2rem; color: var(--gray-900); display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-plus"></i> Добавить новую привычку
+            </h2>
+            
+            <div class="habit-modal-tabs">
+                <button class="habit-modal-tab active" onclick="showHabitTab('predefined', this)" type="button">
+                    <i class="fas fa-star"></i> Выбрать из шаблонов
+                </button>
+                <button class="habit-modal-tab" onclick="showHabitTab('custom', this)" type="button">
+                    <i class="fas fa-edit"></i> Создать свою
+                </button>
+            </div>
+            
+            <!-- Выбор из шаблонов -->
+            <div id="predefinedHabitsTab" class="habit-modal-tab-content active">
+                <div class="habits-selection-grid" id="predefinedHabitsGrid">
+                    <!-- Шаблоны привычек будут загружены здесь -->
+                    <div class="loading" style="margin: 2rem auto; display: block;"></div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="addSelectedHabit()" type="button" style="flex: 1;">
+                        <i class="fas fa-plus"></i> Добавить выбранную привычку
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeModal('addHabitModal')" type="button">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Создание своей привычки -->
+            <div id="customHabitTab" class="habit-modal-tab-content">
+                <form id="createHabitForm" onsubmit="createCustomHabit(event)">
+                    <div class="form-group">
+                        <label class="form-label">Название привычки *</label>
+                        <input type="text" class="form-input" id="habitName" required 
+                               placeholder="Например: Утренняя зарядка">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Описание (необязательно)</label>
+                        <textarea class="form-input" id="habitDescription" rows="3" 
+                                  placeholder="Опишите вашу привычку..."></textarea>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Период (дни)</label>
+                            <input type="number" class="form-input" id="habitPeriod" value="7" min="1" max="365">
+                            <small style="color: var(--gray-500); margin-top: 4px; display: block;">За какой период нужно достичь цели</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Целевое значение</label>
+                            <input type="number" class="form-input" id="habitTarget" value="3" min="1">
+                            <small style="color: var(--gray-500); margin-top: 4px; display: block;">Сколько раз нужно выполнить за период</small>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">
+                            <i class="fas fa-plus"></i> Создать привычку
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addHabitModal')">
+                            <i class="fas fa-times"></i> Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div id="profileModal" class="habit-modal">
+        <div class="habit-modal-content">
+            <h2 style="margin-bottom: 2rem; color: var(--gray-900); display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-user"></i> Мой профиль
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 2rem;">
+                <div style="text-align: center;">
+                    <div class="profile-avatar" style="width: 100px; height: 100px; margin: 0 auto 1rem; font-size: 2rem;" id="profileAvatar">
+                        U
+                    </div>
+                    <h3 id="profileName">Пользователь</h3>
+                    <p id="profileEmail" style="color: var(--gray-600);">email@example.com</p>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 1.5rem; color: var(--gray-900);">Статистика</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                        <div class="stat-badge">
+                            <div class="stat-value" id="profileTotalHabits">0</div>
+                            <div class="stat-label">Всего привычек</div>
+                        </div>
+                        <div class="stat-badge">
+                            <div class="stat-value" id="profileActiveHabits">0</div>
+                            <div class="stat-label">Активные</div>
+                        </div>
+                        <div class="stat-badge">
+                            <div class="stat-value" id="profileCompletionRate">0%</div>
+                            <div class="stat-label">Успешность</div>
+                        </div>
+                        <div class="stat-badge">
+                            <div class="stat-value" id="profileBestStreak">0</div>
+                            <div class="stat-label">Лучшая серия</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 1rem; color: var(--gray-900);">Последние активности</h3>
+                    <div id="recentActivities" style="background: var(--gray-100); border-radius: var(--radius-md); padding: 1rem;">
+                        <div style="text-align: center; color: var(--gray-500);">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeModal('profileModal')" type="button">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно статистики -->
+    <div id="statsModal" class="habit-modal">
+        <div class="habit-modal-content">
+            <h2 style="margin-bottom: 2rem; color: var(--gray-900); display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-chart-bar"></i> Детальная статистика
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                <div>
+                    <h3 style="margin-bottom: 1rem; color: var(--gray-900);">Прогресс по дням</h3>
+                    <canvas id="detailedProgressChart" height="250"></canvas>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 1rem; color: var(--gray-900);">Распределение привычек</h3>
+                    <canvas id="habitsDistributionChart" height="250"></canvas>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeModal('statsModal')" type="button">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно выполнения привычки -->
+    <div id="completeModal" class="habit-modal">
+        <div class="habit-modal-content" style="max-width: 500px;">
+            <h2 style="margin-bottom: 1.5rem; color: var(--gray-900);" id="completeHabitTitle">
+                <i class="fas fa-check"></i> Выполнение привычки
+            </h2>
+            
+            <form id="completeHabitForm" onsubmit="submitHabitCompletion(event)">
+                <div class="form-group">
+                    <label class="form-label">Количество</label>
+                    <input type="number" class="form-input" id="completionValue" value="1" min="1" max="100">
+                    <small style="color: var(--gray-500); margin-top: 4px; display: block;">
+                        Сколько раз вы выполнили привычку?
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Заметки (необязательно)</label>
+                    <textarea class="form-input" id="completionNotes" rows="4" 
+                              placeholder="Как прошло выполнение? Что было сложно?"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Дата выполнения</label>
+                    <input type="datetime-local" class="form-input" id="completionDate">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-check"></i> Зафиксировать выполнение
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('completeModal')">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация
+        const API_BASE_URL = 'http://localhost:5287/api';
+        let authToken = localStorage.getItem('habitToken') || '';
+        let currentUser = null;
+        let userHabits = [];
+        let selectedHabitId = null;
+        let currentUserHabitId = null;
+        let predefinedHabits = [];
+        let currentFilter = 'all';
+        
+        // Тестовые данные для демонстрации
+        const testTokens = [
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiZjJlOGFmZC04ZjBhLTRhOGItYmE2Ny1mYjJkMDA4ZWM0ZjgiLCJlbWFpbCI6ImRhbmlzdG9sbGVuQHlhaG9vLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJhdWQiOiJTZXZTVS5IYWJpdHNUcmFja2VyIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1Mjg3IiwiZXhwIjoxNzY2ODczMjYwLCJpYXQiOjE3NjY0NDEyNjAsIm5iZiI6MTc2NjQ0MTI2MH0.O6mx5_zVY0F0NTENjWvSb6rHnRUV8Md6ciW1rnb4tlY'
+        ];
+
+        // Демо-данные для привычек
+        const demoHabits = [
+            {
+                id: '1',
+                habit: {
+                    name: 'Утренняя зарядка',
+                    description: '10-минутная разминка каждое утро',
+                    periodInDays: 7,
+                    targetValue: 5
+                },
+                currentProgress: 3,
+                progressPercentage: 60,
+                isCompleted: false,
+                startDate: new Date().toISOString()
+            },
+            {
+                id: '2',
+                habit: {
+                    name: 'Чтение книги',
+                    description: 'Читать 30 минут перед сном',
+                    periodInDays: 7,
+                    targetValue: 4
+                },
+                currentProgress: 2,
+                progressPercentage: 50,
+                isCompleted: false,
+                startDate: new Date().toISOString()
+            },
+            {
+                id: '3',
+                habit: {
+                    name: 'Пить воду',
+                    description: 'Выпивать 2 литра воды в день',
+                    periodInDays: 7,
+                    targetValue: 7
+                },
+                currentProgress: 5,
+                progressPercentage: 71,
+                isCompleted: false,
+                startDate: new Date().toISOString()
+            },
+            {
+                id: '4',
+                habit: {
+                    name: 'Бег по утрам',
+                    description: 'Пробежка 3 км каждое утро',
+                    periodInDays: 7,
+                    targetValue: 3
+                },
+                currentProgress: 3,
+                progressPercentage: 100,
+                isCompleted: true,
+                startDate: new Date().toISOString()
+            }
+        ];
+
+        // Демо-данные для предопределенных привычек
+        const demoPredefinedHabits = [
+            {
+                id: 'p1',
+                name: 'Утренняя зарядка',
+                description: '10-минутная разминка каждое утро',
+                periodInDays: 7,
+                targetValue: 5,
+                category: 'Здоровье'
+            },
+            {
+                id: 'p2',
+                name: 'Чтение книги',
+                description: 'Читать 30 минут каждый день',
+                periodInDays: 7,
+                targetValue: 7,
+                category: 'Образование'
+            },
+            {
+                id: 'p3',
+                name: 'Пить воду',
+                description: 'Выпивать 2 литра воды в день',
+                periodInDays: 7,
+                targetValue: 7,
+                category: 'Здоровье'
+            },
+            {
+                id: 'p4',
+                name: 'Медитация',
+                description: '10 минут медитации утром',
+                periodInDays: 7,
+                targetValue: 7,
+                category: 'Ментальное здоровье'
+            },
+            {
+                id: 'p5',
+                name: 'Прогулка',
+                description: '30-минутная прогулка на свежем воздухе',
+                periodInDays: 7,
+                targetValue: 5,
+                category: 'Здоровье'
+            },
+            {
+                id: 'p6',
+                name: 'Изучение языка',
+                description: '15 минут изучения иностранного языка',
+                periodInDays: 7,
+                targetValue: 5,
+                category: 'Образование'
+            }
+        ];
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            
+            // Установим текущую дату в поле выполнения привычки
+            const now = new Date();
+            const formattedDate = now.getFullYear() + '-' + 
+                                 String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                                 String(now.getDate()).padStart(2, '0') + 'T' + 
+                                 String(now.getHours()).padStart(2, '0') + ':' + 
+                                 String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('completionDate').value = formattedDate;
+            
+            // Загрузка демо-данных
+            predefinedHabits = demoPredefinedHabits;
+        });
+
+        // Настройка обработчиков для вкладок
+        function setupTabHandlers() {
+            const predefinedTabBtn = document.querySelector('.habit-modal-tab:nth-child(1)');
+            const customTabBtn = document.querySelector('.habit-modal-tab:nth-child(2)');
+            
+            console.log('Setting up tab handlers...');
+            console.log('Found predefined tab button:', predefinedTabBtn);
+            console.log('Found custom tab button:', customTabBtn);
+            
+            if (predefinedTabBtn) {
+                predefinedTabBtn.onclick = function() {
+                    console.log('Predefined tab clicked');
+                    showHabitTab('predefined', this);
+                };
+            }
+            
+            if (customTabBtn) {
+                customTabBtn.onclick = function() {
+                    console.log('Custom tab clicked');
+                    showHabitTab('custom', this);
+                };
+            }
+        }
+
+        // Проверка авторизации
+        function checkAuthStatus() {
+            if (authToken) {
+                const userInfo = decodeJWT(authToken);
+                if (userInfo) {
+                    showApp();
+                    updateUserInfo(userInfo);
+                } else {
+                    showWelcomeScreen();
+                }
+            } else {
+                showWelcomeScreen();
+            }
+        }
+
+        // Декодирование JWT
+        function decodeJWT(token) {
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) return null;
+                
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                
+                if (payload.exp) {
+                    const expirationDate = new Date(payload.exp * 1000);
+                    if (expirationDate < new Date()) {
+                        showNotification('Токен истек', 'error');
+                        localStorage.removeItem('habitToken');
+                        return null;
+                    }
+                }
+                
+                return {
+                    email: payload.email || 'test@example.com',
+                    userId: payload.sub || 'demo-user-id',
+                    role: payload.role || 'User',
+                    name: payload.email ? payload.email.split('@')[0] : 'Пользователь',
+                    expires: payload.exp ? new Date(payload.exp * 1000) : null
+                };
+            } catch (error) {
+                console.error('Error decoding token:', error);
+                return null;
+            }
+        }
+
+        // Показать приветствие
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').style.display = 'flex';
+            document.getElementById('appContent').classList.remove('show');
+            document.getElementById('authModal').classList.remove('show');
+        }
+
+        // Показать приложение
+        function showApp() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('appContent').classList.add('show');
+            document.getElementById('authModal').classList.remove('show');
+            initializeApp();
+        }
+
+        // Обновить информацию пользователя
+        function updateUserInfo(userInfo) {
+            const email = userInfo.email;
+            const name = userInfo.name || email.split('@')[0];
+            const avatarLetter = name.charAt(0).toUpperCase();
+            
+            // Обновляем везде, где отображается информация о пользователе
+            const elements = ['userName', 'userEmail', 'profileName', 'profileEmail'];
+            elements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    if (id.includes('Name')) {
+                        element.textContent = name;
+                    } else if (id.includes('Email')) {
+                        element.textContent = email;
+                    }
+                }
+            });
+            
+            const avatarElements = ['userAvatar', 'profileAvatar'];
+            avatarElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = avatarLetter;
+                }
+            });
+        }
+
+        // Инициализация приложения
+        async function initializeApp() {
+            await loadUserHabits();
+            updateStats();
+            updateCharts();
+            showNotification('Добро пожаловать в трекер привычек!', 'success');
+        }
+
+        // Загрузка привычек пользователя
+        async function loadUserHabits() {
+            const container = document.getElementById('habitsList');
+            container.innerHTML = '<div class="loading" style="margin: 2rem auto; display: block;"></div>';
+            
+            try {
+                // В демо-режиме используем локальные данные
+                // В реальном приложении здесь будет запрос к API
+                // const habits = await apiRequest('/habits', 'GET');
+                
+                // Используем демо-данные
+                await new Promise(resolve => setTimeout(resolve, 500)); // Имитация загрузки
+                
+                userHabits = demoHabits;
+                renderHabits(userHabits);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error loading habits:', error);
+                // Если ошибка, используем демо-данные
+                userHabits = demoHabits;
+                renderHabits(userHabits);
+                updateStats();
+            }
+        }
+
+        // Отображение привычек
+        // Замените функцию renderHabits на эту версию:
+function renderHabits(habits) {
+    console.log('DEBUG: Rendering habits, count:', habits.length, 'filter:', currentFilter);
+    const container = document.getElementById('habitsList');
+    
+    if (habits.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-tasks"></i>
+                <h3>У вас пока нет привычек</h3>
+                <p>Добавьте свою первую привычку, чтобы начать отслеживать прогресс!</p>
+                <button class="btn btn-primary" onclick="showAddHabitModal()" style="margin-top: 1.5rem;">
+                    <i class="fas fa-plus"></i> Добавить первую привычку
+                </button>
+            </div>
+        `;
+        return;
+    }
+    
+    // Фильтрация привычек
+    let filteredHabits = habits;
+    if (currentFilter === 'active') {
+        filteredHabits = habits.filter(h => !h.isCompleted);
+    } else if (currentFilter === 'completed') {
+        filteredHabits = habits.filter(h => h.isCompleted);
+    }
+    
+    container.innerHTML = '';
+    
+    filteredHabits.forEach(habit => {
+        const progressPercent = habit.progressPercentage || 0;
+        const currentProgress = habit.currentProgress || 0;
+        const targetValue = habit.habit.targetValue;
+        
+        // Проверяем, выполнена ли привычка (достигнута ли цель)
+        const isGoalReached = currentProgress >= targetValue;
+        
+        // Если привычка выполнена, обновляем статус
+        if (isGoalReached && !habit.isCompleted) {
+            habit.isCompleted = true;
+            habit.progressPercentage = 100;
+        }
+        
+        const habitCard = document.createElement('div');
+        habitCard.className = 'habit-card';
+        habitCard.innerHTML = `
+            <div class="habit-header">
+                <div style="flex: 1;">
+                    <h3 class="habit-title">${escapeHtml(habit.habit.name)}</h3>
+                    <p class="habit-description">${escapeHtml(habit.habit.description || 'Без описания')}</p>
+                </div>
+                <div style="font-size: 0.85rem; color: ${habit.isCompleted ? 'var(--success)' : 'var(--accent)'}; 
+                            background: ${habit.isCompleted ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)'}; 
+                            padding: 4px 12px; border-radius: 20px; font-weight: 600;">
+                    ${habit.isCompleted ? '✓ Завершено' : 'В процессе'}
+                </div>
+            </div>
+            
+            <div class="habit-meta">
+                <div class="meta-tag">
+                    <i class="fas fa-calendar"></i>
+                    <span>${habit.habit.periodInDays} дней</span>
+                </div>
+                <div class="meta-tag">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Цель: ${targetValue}</span>
+                </div>
+                <div class="meta-tag">
+                    <i class="fas fa-fire"></i>
+                    <span>Прогресс: ${currentProgress}/${targetValue}</span>
+                </div>
+                ${isGoalReached ? `
+                <div class="meta-tag" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Цель достигнута!</span>
+                </div>
+                ` : ''}
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-header">
+                    <div class="progress-info">Прогресс выполнения</div>
+                    <div class="progress-info">${progressPercent.toFixed(1)}%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${Math.min(progressPercent, 100)}%"></div>
+                </div>
+            </div>
+            
+            <div class="habit-actions">
+                ${!isGoalReached ? `
+                <button class="action-btn primary" onclick="showCompleteModal('${habit.id}', '${escapeHtml(habit.habit.name)}')">
+                    <i class="fas fa-check"></i> Выполнить
+                </button>
+                ` : `
+                <button class="action-btn primary" disabled style="opacity: 0.6; cursor: not-allowed;">
+                    <i class="fas fa-check"></i> Выполнено
+                </button>
+                `}
+                <button class="action-btn secondary" onclick="viewHabitDetails('${habit.id}')">
+                    <i class="fas fa-info-circle"></i> Подробнее
+                </button>
+                <button class="action-btn danger" onclick="removeUserHabit('${habit.id}')">
+                    <i class="fas fa-trash"></i> Удалить
+                </button>
+            </div>
+        `;
+        container.appendChild(habitCard);
+    });
+}
+
+        // Фильтрация привычек
+        function filterHabits(filterType) {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            currentFilter = filterType;
+            renderHabits(userHabits);
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            const totalHabits = userHabits.length;
+            const activeHabits = userHabits.filter(h => !h.isCompleted).length;
+            const completedHabits = userHabits.filter(h => h.isCompleted).length;
+            
+            // Демо: считаем выполненные сегодня
+            const today = new Date().toDateString();
+            const completedToday = userHabits.filter(h => {
+                // В демо-режиме показываем случайные данные
+                return Math.random() > 0.7;
+            }).length;
+            
+            let totalProgress = 0;
+            userHabits.forEach(h => {
+                totalProgress += h.progressPercentage || 0;
+            });
+            const avgProgress = totalHabits > 0 ? Math.round(totalProgress / totalHabits) : 0;
+            
+            // Обновляем статистику в хедере
+            document.getElementById('totalHabitsCount').textContent = totalHabits;
+            document.getElementById('completedTodayCount').textContent = completedToday;
+            document.getElementById('completionRate').textContent = `${avgProgress}%`;
+            
+            // Обновляем статистику в профиле
+            document.getElementById('profileTotalHabits').textContent = totalHabits;
+            document.getElementById('profileActiveHabits').textContent = activeHabits;
+            document.getElementById('profileCompletionRate').textContent = `${avgProgress}%`;
+            
+            // Демо-статистика
+            document.getElementById('streakDays').textContent = Math.floor(Math.random() * 30);
+            document.getElementById('totalCompletions').textContent = Math.floor(Math.random() * 100);
+            document.getElementById('profileBestStreak').textContent = Math.floor(Math.random() * 60);
+            
+            // Обновляем счетчик достижений
+            document.getElementById('unlockedAchievementsCount').textContent = Math.floor(Math.random() * 10);
+        }
+
+        // Обновление графиков
+        function updateCharts() {
+            updateWeeklyChart();
+            
+            // Инициализируем графики для модальных окон только при первом открытии
+            if (window.weeklyChart) {
+                window.weeklyChart.destroy();
+            }
+        }
+
+        function updateWeeklyChart() {
+            const ctx = document.getElementById('weeklyProgressChart').getContext('2d');
+            
+            const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            const data = days.map(() => Math.floor(Math.random() * 100));
+            
+            if (window.weeklyChart) {
+                window.weeklyChart.destroy();
+            }
+            
+            window.weeklyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: 'Выполнения',
+                        data: data,
+                        borderColor: 'rgb(99, 102, 241)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateDetailedChart() {
+            const ctx1 = document.getElementById('detailedProgressChart');
+            const ctx2 = document.getElementById('habitsDistributionChart');
+            
+            // Удаляем старые графики если они есть
+            if (window.detailedChart) {
+                window.detailedChart.destroy();
+            }
+            if (window.distributionChart) {
+                window.distributionChart.destroy();
+            }
+            
+            // График прогресса
+            window.detailedChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Неделя 1', 'Неделя 2', 'Неделя 3', 'Неделя 4'],
+                    datasets: [{
+                        label: 'Процент выполнения',
+                        data: [65, 72, 80, 85],
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Круговая диаграмма
+            window.distributionChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Завершены', 'Активные', 'Пропущены'],
+                    datasets: [{
+                        data: [30, 50, 20],
+                        backgroundColor: [
+                            'rgb(16, 185, 129)',
+                            'rgb(99, 102, 241)',
+                            'rgb(239, 68, 68)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Модальные окна
+        function showAddHabitModal() {
+            document.getElementById('addHabitModal').classList.add('show');
+            // Загружаем предопределенные привычки при открытии модалки
+            loadPredefinedHabitsForSelection();
+            // Убедимся, что обработчики установлены
+            setupTabHandlers();
+        }
+
+        // Измените функцию showHabitTab:
+        function showHabitTab(tabName, clickedButton) {
+            console.log('showHabitTab called with:', tabName, clickedButton);
+            
+            // Получаем все элементы с классом habit-modal-tab
+            const tabButtons = document.querySelectorAll('.habit-modal-tab');
+            console.log('Found tab buttons:', tabButtons.length);
+            
+            // Получаем все элементы с классом habit-modal-tab-content
+            const tabContents = document.querySelectorAll('.habit-modal-tab-content');
+            console.log('Found tab contents:', tabContents.length);
+            
+            // Проверяем, что элементы существуют
+            if (tabButtons.length === 0 || tabContents.length === 0) {
+                console.error('Tab elements not found. DOM may not be fully loaded.');
+                return;
+            }
+            
+            // Снимаем активность со всех вкладок
+            tabButtons.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Активируем выбранную вкладку
+            if (clickedButton) {
+                clickedButton.classList.add('active');
+            } else {
+                // Если clickedButton не передан, активируем по tabName
+                const buttonToActivate = Array.from(tabButtons).find(button => 
+                    button.textContent.includes(tabName === 'predefined' ? 'шаблонов' : 'свою')
+                );
+                if (buttonToActivate) {
+                    buttonToActivate.classList.add('active');
+                }
+            }
+            
+            // Активируем соответствующее содержимое
+            // ВАЖНО: Имя ID должно совпадать с HTML
+            const contentId = tabName === 'predefined' ? 'predefinedHabitsTab' : 'customHabitTab';
+            const contentToShow = document.getElementById(contentId);
+            if (contentToShow) {
+                contentToShow.classList.add('active');
+                console.log('Activated content:', contentId);
+            } else {
+                console.error('Content element not found:', contentId);
+            }
+            
+            // Загружаем шаблоны, если вкладка шаблонов
+            if (tabName === 'predefined') {
+                console.log('Loading predefined habits...');
+                loadPredefinedHabitsForSelection();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            
+            // Сбрасываем выбранную привычку
+            if (modalId === 'addHabitModal') {
+                selectedHabitId = null;
+                document.getElementById('createHabitForm').reset();
+            }
+            
+            // Сбрасываем ID текущей привычки для удаления
+            if (modalId === 'deleteModal') {
+                currentUserHabitId = null;
+            }
+        }
+
+        // Загрузка шаблонных привычек для выбора
+        function loadPredefinedHabitsForSelection() {
+            const container = document.getElementById('predefinedHabitsGrid');
+            container.innerHTML = '<div class="loading" style="margin: 2rem auto; display: block;"></div>';
+            
+            // Имитация загрузки
+            setTimeout(() => {
+                container.innerHTML = '';
+                selectedHabitId = null;
+                
+                predefinedHabits.forEach(habit => {
+                    const card = document.createElement('div');
+                    card.className = 'habit-selection-card';
+                    card.onclick = () => {
+                        document.querySelectorAll('.habit-selection-card').forEach(c => {
+                            c.classList.remove('selected');
+                        });
+                        card.classList.add('selected');
+                        selectedHabitId = habit.id;
+                    };
+                    
+                    card.innerHTML = `
+                        <i class="fas fa-${getHabitIcon(habit.name)}"></i>
+                        <h4 style="margin-bottom: 0.5rem; color: var(--gray-900);">${escapeHtml(habit.name)}</h4>
+                        <p style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.4;">
+                            ${escapeHtml(habit.description || 'Без описания')}
+                        </p>
+                        <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--gray-500);">
+                            <div>Цель: ${habit.targetValue} раз</div>
+                            <div>Период: ${habit.periodInDays} дней</div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+            }, 500);
+        }
+
+        function getHabitIcon(habitName) {
+            const icons = {
+                'бег': 'running',
+                'зарядка': 'running',
+                'чтение': 'book',
+                'спорт': 'dumbbell',
+                'вода': 'tint',
+                'вод': 'tint',
+                'йога': 'spa',
+                'медитация': 'brain',
+                'сон': 'moon',
+                'завтрак': 'coffee',
+                'уборка': 'broom',
+                'обучение': 'graduation-cap',
+                'язык': 'language',
+                'прогулка': 'walking'
+            };
+            
+            const lowerName = habitName.toLowerCase();
+            for (const [key, icon] of Object.entries(icons)) {
+                if (lowerName.includes(key)) {
+                    return icon;
+                }
+            }
+            
+            return 'star';
+        }
+
+        // Добавление выбранной привычки
+        async function addSelectedHabit() {
+            if (!selectedHabitId) {
+                showNotification('Выберите привычку из списка', 'error');
+                return;
+            }
+            
+            try {
+                // Находим выбранную привычку
+                const selectedHabit = predefinedHabits.find(h => h.id === selectedHabitId);
+                if (!selectedHabit) {
+                    showNotification('Привычка не найдена', 'error');
+                    return;
+                }
+                
+                // Создаем новую привычку пользователя
+                const newUserHabit = {
+                    id: 'hab' + Date.now(),
+                    habit: {
+                        name: selectedHabit.name,
+                        description: selectedHabit.description,
+                        periodInDays: selectedHabit.periodInDays,
+                        targetValue: selectedHabit.targetValue
+                    },
+                    currentProgress: 0,
+                    progressPercentage: 0,
+                    isCompleted: false,
+                    startDate: new Date().toISOString()
+                };
+                
+                // Добавляем в список
+                userHabits.push(newUserHabit);
+                
+                showNotification('Привычка "' + selectedHabit.name + '" добавлена успешно!', 'success');
+                closeModal('addHabitModal');
+                renderHabits(userHabits);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error adding habit:', error);
+                showNotification('Ошибка при добавлении привычки', 'error');
+            }
+        }
+
+        // Создание кастомной привычки
+        async function createCustomHabit(event) {
+            event.preventDefault();
+            console.log('DEBUG: Creating custom habit...');
+            
+            try {
+                const name = document.getElementById('habitName').value.trim();
+                const description = document.getElementById('habitDescription').value.trim();
+                
+                // Безопасное преобразование с проверкой
+                const periodInput = document.getElementById('habitPeriod').value;
+                const targetInput = document.getElementById('habitTarget').value;
+                const period = parseInt(periodInput);
+                const target = parseInt(targetInput);
+                
+                console.log('DEBUG: Form values:', { name, description, period, target });
+
+                // Строгая валидация (проверяем NaN)
+                if (!name) {
+                    showNotification('Введите название привычки', 'error');
+                    return;
+                }
+                
+                if (isNaN(period) || period < 1 || period > 365) {
+                    showNotification('Период должен быть числом от 1 до 365 дней', 'error');
+                    return;
+                }
+                
+                if (isNaN(target) || target < 1) {
+                    showNotification('Целевое значение должно быть числом больше 0', 'error');
+                    return;
+                }
+
+                // Создание объекта привычки
+                const newUserHabit = {
+                    id: 'hab' + Date.now(),
+                    habit: {
+                        name: name,
+                        description: description || 'Без описания',
+                        periodInDays: period,
+                        targetValue: target
+                    },
+                    currentProgress: 0,
+                    progressPercentage: 0,
+                    isCompleted: false,
+                    startDate: new Date().toISOString()
+                };
+                
+                console.log('DEBUG: New habit object:', newUserHabit);
+                
+                // Добавление в массив
+                userHabits.push(newUserHabit);
+                console.log('DEBUG: Habits array updated, length:', userHabits.length);
+
+                // Обновление UI
+                showNotification('Привычка "' + name + '" создана успешно!', 'success');
+                document.getElementById('createHabitForm').reset();
+                closeModal('addHabitModal');
+                renderHabits(userHabits);
+                updateStats();
+                
+                console.log('DEBUG: Habit creation completed successfully');
+                
+            } catch (error) {
+                console.error('ERROR in createCustomHabit:', error);
+                showNotification('Ошибка: ' + error.message, 'error');
+            }
+        }
+
+        // Просмотр деталей привычки
+        function viewHabitDetails(userHabitId) {
+            const habit = userHabits.find(h => h.id === userHabitId);
+            if (!habit) {
+                showNotification('Привычка не найдена', 'error');
+                return;
+            }
+            
+            currentUserHabitId = userHabitId;
+            
+            // Заполняем данные в модальном окне
+            document.getElementById('detailsHabitName').textContent = habit.habit.name;
+            document.getElementById('detailsHabitDescription').textContent = habit.habit.description || 'Без описания';
+            
+            // Статус
+            const isGoalReached = habit.currentProgress >= habit.habit.targetValue;
+            const statusElement = document.getElementById('detailsHabitStatus');
+            if (isGoalReached) {
+                statusElement.innerHTML = '✓ Завершено';
+                statusElement.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                statusElement.style.color = 'var(--success)';
+                statusElement.style.border = '1px solid var(--success)';
+            } else {
+                statusElement.innerHTML = 'В процессе';
+                statusElement.style.backgroundColor = 'rgba(245, 158, 11, 0.1)';
+                statusElement.style.color = 'var(--accent)';
+                statusElement.style.border = '1px solid var(--accent)';
+            }
+            
+            // Статистика
+            document.getElementById('detailsTargetValue').textContent = habit.habit.targetValue;
+            document.getElementById('detailsCurrentProgress').textContent = habit.currentProgress;
+            document.getElementById('detailsPeriod').textContent = habit.habit.periodInDays;
+            document.getElementById('detailsCompletionRate').textContent = `${habit.progressPercentage.toFixed(1)}%`;
+            document.getElementById('detailsProgressPercent').textContent = `${habit.progressPercentage.toFixed(1)}%`;
+            
+            // Прогресс-бар
+            const progressFill = document.getElementById('detailsProgressFill');
+            progressFill.style.width = `${Math.min(habit.progressPercentage, 100)}%`;
+            progressFill.style.background = isGoalReached 
+                ? 'linear-gradient(90deg, var(--success), var(--secondary-dark))'
+                : 'linear-gradient(90deg, var(--primary), var(--primary-light))';
+            
+            // Дополнительная информация
+            const startDate = new Date(habit.startDate);
+            document.getElementById('detailsStartDate').textContent = startDate.toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            
+            // Демо-данные для последнего выполнения
+            const lastCompletionDate = new Date();
+            lastCompletionDate.setDate(lastCompletionDate.getDate() - Math.floor(Math.random() * 3));
+            document.getElementById('detailsLastCompletion').textContent = lastCompletionDate.toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            document.getElementById('detailsTotalCompletions').textContent = habit.currentProgress;
+            
+            // Показываем модальное окно
+            document.getElementById('detailsModal').classList.add('show');
+        }
+
+        // Подтверждение удаления привычки
+        function removeUserHabit(userHabitId) {
+            const habit = userHabits.find(h => h.id === userHabitId);
+            if (!habit) {
+                showNotification('Привычка не найдена', 'error');
+                return;
+            }
+            
+            currentUserHabitId = userHabitId;
+            document.getElementById('deleteHabitName').textContent = habit.habit.name;
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        // Подтвержденное удаление привычки
+        async function confirmDeleteHabit() {
+            try {
+                // Удаляем из массива
+                const index = userHabits.findIndex(h => h.id === currentUserHabitId);
+                if (index !== -1) {
+                    userHabits.splice(index, 1);
+                }
+                
+                showNotification('Привычка удалена', 'info');
+                closeModal('deleteModal');
+                renderHabits(userHabits);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error removing habit:', error);
+                showNotification('Ошибка при удалении привычки', 'error');
+            }
+        }
+
+        // Окно выполнения привычки
+        // Обновите функцию showCompleteModal:
+        function showCompleteModal(userHabitId, habitName) {
+            // Находим привычку для проверки
+            const habit = userHabits.find(h => h.id === userHabitId);
+            if (!habit) {
+                showNotification('Привычка не найдена', 'error');
+                return;
+            }
+            
+            // Проверяем, не выполнена ли уже привычка
+            if (habit.currentProgress >= habit.habit.targetValue) {
+                showNotification('Эта привычка уже выполнена! Цель достигнута.', 'info');
+                return;
+            }
+            
+            currentUserHabitId = userHabitId;
+            document.getElementById('completeHabitTitle').innerHTML = `
+                <i class="fas fa-check"></i> Выполнение: ${escapeHtml(habitName)}
+            `;
+            document.getElementById('completionValue').value = 1;
+            document.getElementById('completionNotes').value = '';
+            
+            // Устанавливаем текущую дату
+            const now = new Date();
+            const formattedDate = now.getFullYear() + '-' + 
+                                String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                                String(now.getDate()).padStart(2, '0') + 'T' + 
+                                String(now.getHours()).padStart(2, '0') + ':' + 
+                                String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('completionDate').value = formattedDate;
+            
+            document.getElementById('completeModal').classList.add('show');
+        }
+
+        // Обновите функцию submitHabitCompletion:
+        async function submitHabitCompletion(event) {
+            event.preventDefault();
+            
+            const value = parseInt(document.getElementById('completionValue').value);
+            const notes = document.getElementById('completionNotes').value;
+            
+            if (value < 1) {
+                showNotification('Введите количество выполнений', 'error');
+                return;
+            }
+            
+            try {
+                // Находим привычку
+                const habitIndex = userHabits.findIndex(h => h.id === currentUserHabitId);
+                if (habitIndex === -1) {
+                    showNotification('Привычка не найдена', 'error');
+                    return;
+                }
+                
+                const habit = userHabits[habitIndex];
+                
+                // Проверяем, не выполнена ли уже привычка
+                if (habit.currentProgress >= habit.habit.targetValue) {
+                    showNotification('Эта привычка уже выполнена! Цель достигнута.', 'info');
+                    closeModal('completeModal');
+                    return;
+                }
+                
+                // Обновляем прогресс
+                habit.currentProgress += value;
+                habit.progressPercentage = Math.min((habit.currentProgress / habit.habit.targetValue) * 100, 100);
+                
+                // Проверяем, выполнена ли привычка
+                const isGoalReached = habit.currentProgress >= habit.habit.targetValue;
+                
+                if (isGoalReached && !habit.isCompleted) {
+                    habit.isCompleted = true;
+                    habit.progressPercentage = 100;
+                    habit.currentProgress = habit.habit.targetValue; // Не даем превышать цель
+                    showNotification('Поздравляем! Привычка "' + habit.habit.name + '" выполнена! Цель достигнута.', 'success');
+                } else {
+                    showNotification('Выполнение зафиксировано!', 'success');
+                }
+                
+                closeModal('completeModal');
+                renderHabits(userHabits);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error completing habit:', error);
+                showNotification('Ошибка при выполнении привычки', 'error');
+            }
+        }
+
+        // Показать профиль
+        function showProfileModal() {
+            document.getElementById('profileModal').classList.add('show');
+            
+            // Загружаем последние активности
+            loadRecentActivities();
+        }
+
+        // Загрузка последних активностей
+        function loadRecentActivities() {
+            const container = document.getElementById('recentActivities');
+            const activities = [
+                'Выполнена привычка "Утренняя зарядка"',
+                'Добавлена новая привычка "Чтение книги"',
+                'Прогресс по привычке "Пить воду" достиг 71%',
+                'Установлен новый рекорд серии - 14 дней'
+            ];
+            
+            container.innerHTML = '';
+            activities.forEach(activity => {
+                const div = document.createElement('div');
+                div.style.padding = '0.5rem 0';
+                div.style.borderBottom = '1px solid var(--gray-200)';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.gap = '0.5rem';
+                div.innerHTML = `
+                    <i class="fas fa-circle" style="color: var(--primary); font-size: 0.5rem;"></i>
+                    <span>${activity}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Показать статистику
+        function showStatsModal() {
+            document.getElementById('statsModal').classList.add('show');
+            // Обновляем графики при открытии
+            setTimeout(() => {
+                updateDetailedChart();
+            }, 100);
+        }
+
+        // Показать достижения
+        function showAchievementsModal() {
+            alert('В этом демо-режиме раздел достижений находится в разработке. В реальном приложении здесь будет отображение всех достижений пользователя.');
+        }
+
+        // Авторизация
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('show');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+        }
+
+        function useQuickLogin() {
+            // Тестовые данные для вашего Identity API
+            document.getElementById('emailInput').value = 'danistollen@yahoo.com';
+            document.getElementById('passwordInput').value = 'Test123!';
+            
+            // Показываем подсказку
+            showNotification('Используются тестовые данные для Identity API', 'info');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            
+            if (!email || !password) {
+                showNotification('Введите email и пароль', 'error');
+                return;
+            }
+            
+            // Используем HTTP порт 5287 (как в логах API)
+            const IDENTITY_API_URL = 'http://localhost:5287/api';
+            console.log('Пытаемся подключиться к:', IDENTITY_API_URL);
+            
+            const loginBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<div class="loading"></div>';
+            loginBtn.disabled = true;
+            
+            try {
+                // Сначала проверяем доступность API
+                console.log('Проверяем health endpoint...');
+                const healthResponse = await fetch(`${IDENTITY_API_URL}/health`);
+                console.log('Health check результат:', healthResponse.status);
+                
+                if (!healthResponse.ok) {
+                    throw new Error(`API не отвечает (статус: ${healthResponse.status})`);
+                }
+                
+                // Пробуем авторизоваться
+                console.log('Отправляем запрос на /auth/login...');
+                const response = await fetch(`${IDENTITY_API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+                
+                console.log('Ответ от /auth/login:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    ok: response.ok
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Данные ответа:', data);
+                    
+                    if (!data.accessToken) {
+                        throw new Error('Токен не получен от API');
+                    }
+                    
+                    authToken = data.accessToken;
+                    localStorage.setItem('habitToken', authToken);
+                    
+                    const userInfo = decodeJWT(authToken);
+                    if (userInfo) {
+                        userInfo.email = email;
+                        updateUserInfo(userInfo);
+                        closeAuthModal();
+                        showApp();
+                        showNotification('Вход выполнен успешно!', 'success');
+                    } else {
+                        throw new Error('Не удалось декодировать токен');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.error('Текст ошибки:', errorText);
+                    
+                    let errorMessage = 'Ошибка входа';
+                    if (response.status === 401) {
+                        errorMessage = 'Неверный email или пароль';
+                    } else if (errorText) {
+                        try {
+                            const errorData = JSON.parse(errorText);
+                            errorMessage = errorData.message || errorData.title || errorMessage;
+                        } catch {
+                            errorMessage = errorText;
+                        }
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+                
+            } catch (error) {
+                console.error('Полная ошибка при входе:', error);
+                showNotification(`Ошибка: ${error.message}`, 'error');
+                
+                // Для отладки - показываем в alert
+                alert(`Ошибка входа:\n\n${error.message}\n\nAPI URL: ${IDENTITY_API_URL}\n\nПроверьте:\n1. Пользователь существует в БД\n2. Пароль правильный\n3. API запущен`);
+                
+            } finally {
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+            }
+        }
+
+        function useQuickLogin() {
+            // Только для ТЕСТОВЫХ ЦЕЛЕЙ - существующий пользователь в вашей БД
+            document.getElementById('emailInput').value = 'danistollen@yahoo.com';
+            document.getElementById('passwordInput').value = 'Test123!';
+            showNotification('Используйте правильный пароль для теста', 'info');
+        }
+
+    async function handleRegister(email, username, password) {
+        try {
+            const IDENTITY_API_URL = 'http://localhost:5287/api';
+            
+            const response = await fetch(`${IDENTITY_API_URL}/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: email,
+                    username: username,
+                    password: password
+                })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                showNotification('Регистрация успешна! Теперь можно войти.', 'success');
+                return data;
+            } else {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Ошибка регистрации');
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            throw error;
+        }
+    }
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                authToken = '';
+                localStorage.removeItem('habitToken');
+                showNotification('Вы вышли из системы', 'info');
+                showWelcomeScreen();
+            }
+        }
+
+        // API запросы (заглушка для демо-режима)
+        async function apiRequest(endpoint, method = 'GET', data = null) {
+            // В демо-режиме имитируем работу API
+            console.log(`API Request: ${method} ${endpoint}`, data);
+            
+            // Имитация задержки сети
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Возвращаем демо-данные в зависимости от endpoint
+            if (endpoint === '/habits' && method === 'GET') {
+                return [...demoHabits];
+            }
+            
+            if (endpoint === '/habits/predefined' && method === 'GET') {
+                return [...demoPredefinedHabits];
+            }
+            
+            return { success: true, message: 'Операция выполнена успешно' };
+        }
+
+        // Уведомления
+        function showNotification(message, type = 'info') {
+            const oldNotifications = document.querySelectorAll('.notification');
+            oldNotifications.forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Автоматическое удаление
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Утилиты
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+        <!-- Модальное окно деталей привычки -->
+    <div id="detailsModal" class="habit-modal">
+        <div class="habit-modal-content" style="max-width: 600px;">
+            <h2 style="margin-bottom: 1.5rem; color: var(--gray-900); display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-info-circle"></i> Детали привычки
+            </h2>
+            
+            <div id="habitDetailsContent" style="margin-bottom: 2rem;">
+                <div style="display: flex; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="flex: 1;">
+                        <h3 id="detailsHabitName" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--gray-900);"></h3>
+                        <p id="detailsHabitDescription" style="color: var(--gray-600); line-height: 1.6;"></p>
+                    </div>
+                    <div id="detailsHabitStatus" style="padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; height: fit-content;">
+                        <!-- Статус будет загружен динамически -->
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="stat-badge">
+                        <div class="stat-value" id="detailsTargetValue">0</div>
+                        <div class="stat-label">Целевое значение</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="stat-value" id="detailsCurrentProgress">0</div>
+                        <div class="stat-label">Текущий прогресс</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="stat-value" id="detailsPeriod">0</div>
+                        <div class="stat-label">Период (дни)</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="stat-value" id="detailsCompletionRate">0%</div>
+                        <div class="stat-label">Выполнение</div>
+                    </div>
+                </div>
+                
+                <div class="progress-container" style="margin-bottom: 2rem;">
+                    <div class="progress-header">
+                        <div class="progress-info">Прогресс выполнения</div>
+                        <div class="progress-info" id="detailsProgressPercent">0%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="detailsProgressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--gray-900);">Информация о привычке</h4>
+                    <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; background: var(--gray-50); padding: 1.5rem; border-radius: var(--radius-md);">
+                        <div style="font-weight: 600; color: var(--gray-700);">Дата начала:</div>
+                        <div id="detailsStartDate" style="color: var(--gray-600);"></div>
+                        
+                        <div style="font-weight: 600; color: var(--gray-700);">Последнее выполнение:</div>
+                        <div id="detailsLastCompletion" style="color: var(--gray-600);">Нет данных</div>
+                        
+                        <div style="font-weight: 600; color: var(--gray-700);">Всего выполнений:</div>
+                        <div id="detailsTotalCompletions" style="color: var(--gray-600);">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-primary" onclick="closeModal('detailsModal')" type="button">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div id="deleteModal" class="habit-modal">
+        <div class="habit-modal-content" style="max-width: 500px;">
+            <div style="text-align: center; padding: 1rem 0;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--danger), #dc2626); 
+                            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+                            color: white; font-size: 2rem; margin: 0 auto 1.5rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                
+                <h2 style="margin-bottom: 0.5rem; color: var(--gray-900);">Удалить привычку?</h2>
+                <p id="deleteHabitName" style="color: var(--gray-600); margin-bottom: 1.5rem; font-size: 1.1rem;"></p>
+                <p style="color: var(--gray-500); margin-bottom: 2rem;">Это действие нельзя отменить. Вся статистика по этой привычке будет удалена.</p>
+                
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn btn-secondary" onclick="closeModal('deleteModal')" type="button" style="min-width: 120px;">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                    <button class="btn btn-danger" onclick="confirmDeleteHabit()" type="button" style="min-width: 120px;">
+                        <i class="fas fa-trash"></i> Удалить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
